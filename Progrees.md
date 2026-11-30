@@ -23,9 +23,11 @@
 
 ## Backend Implementation
 
-- [ ] Node.js project initialized
-- [ ] Dependencies installed
-- [ ] Express server running
+## Backend Implementation
+
+- [x] Node.js project initialized
+- [x] Dependencies installed (Express, dotenv)
+- [x] Express server running
 - [ ] PostgreSQL connected
 - [ ] Prisma configured
 - [ ] Database migrations completed

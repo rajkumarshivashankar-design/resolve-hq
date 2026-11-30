@@ -1,0 +1,31 @@
+{
+  "name": "resolve-hq",
+  "version": "1.0.0",
+  "description": "A role-based support operations platform featuring ticket management, workload-based assignment, SLA tracking and analytics.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rajkumarshivashankar-design/resolve-hq.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/rajkumarshivashankar-design/resolve-hq/issues"
+  },
+  "homepage": "https://github.com/rajkumarshivashankar-design/resolve-hq#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "prisma": "^7.10.1"
+  }
+}
