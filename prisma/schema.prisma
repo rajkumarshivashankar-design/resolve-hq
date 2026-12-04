@@ -12,50 +12,96 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserRole{
+enum UserRole {
   CUSTOMER
   AGENT
   ADMIN
 }
-model User{
-  id String @id @default(uuid()) @db.Uuid
-  name String @db.VarChar(100)
-  email String @unique @db.VarChar(255)
-  passwordHash String
-  role UserRole @default(CUSTOMER)
-  isActive Boolean @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  ticketsCreated Ticket[]  @relation("CustomerTickets")
-  ticketsAssigned Ticket[] @relation("AgentTickets")
+
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @db.VarChar(100)
+  email           String           @unique @db.VarChar(255)
+  passwordHash    String
+  role            UserRole         @default(CUSTOMER)
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  ticketsCreated  Ticket[]         @relation("CustomerTickets")
+  ticketsAssigned Ticket[]         @relation("AgentTickets")
+  comments        Comment[]
+  activities      TicketActivity[]
 }
 
-enum TicketStatus{
+enum TicketStatus {
   OPEN
   IN_PROGRESS
   RESOLVED
   CLOSED
 }
-enum TicketPriority{
+
+enum TicketPriority {
   LOW
   MEDIUM
   HIGH
 }
 
-model Ticket{
-  id String @id @default(uuid()) @db.Uuid
-  subject String @db.VarChar(200)
-  description String
-  status TicketStatus @default(OPEN)
-  priority TicketPriority @default(MEDIUM)
-  customerId String @db.Uuid
-  assignedAgentId String? @db.Uuid
+model Ticket {
+  id                 String           @id @default(uuid()) @db.Uuid
+  subject            String           @db.VarChar(200)
+  description        String
+  status             TicketStatus     @default(OPEN)
+  priority           TicketPriority   @default(MEDIUM)
+  customerId         String           @db.Uuid
+  assignedAgentId    String?          @db.Uuid
   firstResponseDueAt DateTime
-  resolutionDueAt DateTime
-  firstResponsdedAt DateTime?
-  resolvedAt DateTime?
-  createAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  customer User  @relation("CustomerTickets",fields:[customerId],references:[id])
-  assignedAgent User? @relation("AgentTickets",fields:[assignedAgentId],references:[id])
+  resolutionDueAt    DateTime
+  firstRespondedAt   DateTime?
+  resolvedAt         DateTime?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  customer           User             @relation("CustomerTickets", fields: [customerId], references: [id])
+  assignedAgent      User?            @relation("AgentTickets", fields: [assignedAgentId], references: [id])
+  comments           Comment[]
+  activities         TicketActivity[]
+}
+
+model Comment {
+  id        String    @id @default(uuid()) @db.Uuid
+  content   String
+  ticketId  String    @db.Uuid
+  authorId  String    @db.Uuid
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  editedAt  DateTime?
+
+  ticket     Ticket           @relation(fields: [ticketId], references: [id])
+  author     User             @relation(fields: [authorId], references: [id])
+  activities TicketActivity[]
+}
+
+enum ActivityAction {
+  TICKET_CREATED
+  STATUS_CHANGED
+  PRIORITY_CHANGED
+  ASSIGNED
+  REASSIGNED
+  REOPENED
+  TICKET_DESCRIPTION_EDITED
+  COMMENT_ADDED
+  COMMENT_EDITED
+}
+
+model TicketActivity {
+  id              String         @id @default(uuid()) @db.Uuid
+  ticketId        String         @db.Uuid
+  actorId         String?        @db.Uuid
+  targetCommentId String?        @db.Uuid
+  action          ActivityAction
+  oldValue        String?
+  newValue        String?
+  createdAt       DateTime       @default(now())
+  ticket          Ticket         @relation(fields: [ticketId], references: [id])
+  actor           User?          @relation(fields: [actorId], references: [id])
+  targetComment   Comment?       @relation(fields: [targetCommentId], references: [id])
 }
