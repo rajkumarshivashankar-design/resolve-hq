@@ -1,8 +1,10 @@
 import "dotenv/config";
 import express from "express"
+
 const app=express();
 
 app.use(express.json());
+import authRoutes from "./routes/auth.routes.js";
 app.get("/",(req,res)=>{
     res.json({
         "message":"Welcome to ResolveHQ APi",
@@ -13,7 +15,7 @@ app.post("/test",(req,res)=>{
     const {name,role}=req.body;
     res.status(201).json({"message": "recieved"});
 })
-
+app.use("/api/auth",authRoutes);
 //Error handling
 app.use((err,req,res,next)=>{
     console.error(err);
