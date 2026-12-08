@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs"
 import prisma from "../config/db.js"
-
+import jwt from "jsonwebtoken";
 //creation of asynchronous controller
 
 export const register=async (req,res)=>{
@@ -50,11 +50,11 @@ export const login=async(req,res)=>{
     const checkUser=await prisma.user.findUnique({
         where:{email}
     });
-    if(!checkUser){
-        return res.status(401).json({
-            message:"Email not found"
-        }) 
-    }
+   if (!checkUser) {
+    return res.status(401).json({
+        message: "Invalid Credentials"
+    });
+}
     const isMatch=await bcrypt.compare(
         password,checkUser.passwordHash
     );
@@ -67,5 +67,25 @@ export const login=async(req,res)=>{
     return res.status(403).json({
         message: "Account is deactivated"
     });
-}
+    }
+    //assign json token to user 
+    const token=jwt.sign(
+        {userId:checkUser.id},
+        process.env.JWT_SECRET,
+        {expiresIn:"1d"}
+    );
+    res.cookie("token",token,{
+        httpOnly:true,
+        secure:process.env.NODE_ENV==="production",
+        sameSite:"lax",
+        maxAge:24*60*60*1000
+    });
+    return res.status(200).json({
+        message:"Login Successful",
+        user:{
+            id:checkUser.id,
+            name:checkUser.name,
+            role:checkUser.role
+        }
+    })
 };
