@@ -1,5 +1,5 @@
 import express from "express"
-import {register,login,me} from "../controllers/auth.controller.js";
+import {register,login,me,logout} from "../controllers/auth.controller.js";
 import {authenticate,authorise} from "../middleware/auth.middleware.js"
 const router=express.Router();
 
@@ -12,4 +12,7 @@ router.post("/login",login);
 
 //check urself
 router.get("/me",authenticate,me);
+
+//logout
+router.post("/logout",logout)
 export default router;

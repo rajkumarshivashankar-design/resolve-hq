@@ -1,18 +1,25 @@
 import bcrypt from "bcryptjs"
 import prisma from "../config/db.js"
 import jwt from "jsonwebtoken";
+import { registerSchema } from "../validators/auth.validator.js";
+import { loginSchema } from "../validators/auth.validator.js";
+
+
+
+
 //creation of asynchronous controller
-
 export const register=async (req,res)=>{
-    const {name,email,password}=req.body;
 
-    //registration logic
-    if(!name || !email || !password){
+    //use safeparse
+const result=registerSchema.safeParse(req.body);
+   
+    if(!result.success){
         return res.status(400).json({
-            message:"All fields are required"
-        });
-            
-        }
+            message:"Validation Failed",
+            errors:result.error.issues
+        })
+    }
+ const {name,email,password}=result.data;
 
     const existingUser=await prisma.user.findUnique({
         where:{email}
@@ -39,14 +46,20 @@ export const register=async (req,res)=>{
 //Login User
 
 export const login=async(req,res)=>{
-    const {email,password}=req.body;
 
-    if( !email || !password){
+    
+    //use safeparse
+const result=loginSchema.safeParse(req.body);
+
+  if(!result.success){
         return res.status(400).json({
-            message:"All fields are required"
-        });
+            message:"Validation Failed",
+            errors:result.error.issues
+        })
+    }
+    const {email,password}=result.data;
             
-        }
+        
     const checkUser=await prisma.user.findUnique({
         where:{email}
     });
@@ -98,3 +111,16 @@ export const me=(req,res)=>{
         user:req.user
     })
 };
+
+//logout
+
+export const logout=(req,res)=>{
+    res.clearCookie("token",{
+        httpOnly:true,
+        secure:process.env.NODE_ENV==="production",
+        sameSite:"lax"
+    });
+    res.status(200).json({
+        message:"Logout Successful"
+    })
+}
