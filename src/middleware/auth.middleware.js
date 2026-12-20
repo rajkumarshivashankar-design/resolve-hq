@@ -12,12 +12,18 @@ export const authenticate= async (req,res,next)=>{
     try{
      decoded=jwt.verify(
         token,
-        process.env.JWT_SECRET
+        process.env.JWT_SECRET,
+        {algorithms:["HS256"]}
     )
    }catch{
      return res.status(401).json({
                "message":"Authentication required"
         })
+   }
+   if(typeof decoded?.userId !=="string"){
+    return res.status(401).json({
+        message:"Invalid token"
+    });
    }
    const checkUser=await prisma.user.findUnique({
     where:{id:decoded.userId},
