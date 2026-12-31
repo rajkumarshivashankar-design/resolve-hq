@@ -35,7 +35,12 @@ app.use((err,req,res,next)=>{
 
 //ticket route
 
-const PORT=process.env.PORT || 5000;
-app.listen(PORT,"0.0.0.0",()=>{
-    console.log(`ResolveHq server running on the port ${PORT}`);
-});
+const PORT = process.env.PORT || 5000;
+
+if (!process.env.VERCEL) {
+    app.listen(PORT, "0.0.0.0", () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
+
+export default app;
