@@ -81,6 +81,9 @@ export const getTickets=async(req,res)=>{
             customer:{
                 select:{name:true}
             },
+            assignedAgent:{
+                select:{name:true}
+                },
             comments:{
                 orderBy:{createdAt:"asc"},
                 include:{

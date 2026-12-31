@@ -6,7 +6,9 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
-    "dev": "node --watch src/server.js"
+    "dev": "node --watch src/server.js",
+    "build": "prisma generate && vite build client",
+    "build:cloud": "prisma generate && vite build client --outDir ../public"
   },
   "repository": {
     "type": "git",
@@ -30,11 +32,14 @@
     "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "setTimeout": "^0.4.9",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1"
+    "prisma": "^7.10.1",
+    "vite": "^7.3.8"
   }
 }
